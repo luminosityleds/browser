@@ -1,8 +1,9 @@
-import { connect } from "@/dbConfig";
-import Device from "@/server/mongodb/models/deviceSchema";
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+
 import Account from "@/server/mongodb/models/accountSchema";
+import Device from "@/server/mongodb/models/deviceSchema";
+import { connect } from "@/dbConfig";
+import { jwtVerify } from "jose";
 
 connect();
 
@@ -11,8 +12,8 @@ export async function GET(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const secret = process.env.TOKEN_SECRET as string;
-    const decoded: any = jwt.verify(token, secret);
+    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET!);
+    const decoded: any = jwtVerify(token, secret);
     const userId = decoded.id;
 
     const devices = await Device.find({ user: userId });
@@ -29,8 +30,8 @@ export async function PUT(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const secret = process.env.TOKEN_SECRET as string;
-    const decoded: any = jwt.verify(token, secret);
+    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET!);
+    const decoded: any = jwtVerify(token, secret);
     const userId = decoded.id;
 
     const { id, name, brightness, color, powered } = await request.json();
@@ -63,8 +64,8 @@ export async function DELETE(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const secret = process.env.TOKEN_SECRET as string;
-    const decoded: any = jwt.verify(token, secret);
+    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET!);
+    const decoded: any = jwtVerify(token, secret);
     const userId = decoded.id;
 
     const { deviceId } = await request.json();

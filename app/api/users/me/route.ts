@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import {connect} from "@/dbConfig";
+
 import User from "@/server/mongodb/models/accountSchema";
+import {connect} from "@/dbConfig";
 import { getDataFromToken } from "@/helper/getDataFromToken";
 
 connect(); // Ensure your database connection is established
