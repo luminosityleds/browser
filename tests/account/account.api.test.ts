@@ -9,14 +9,33 @@ jest.mock("@/app/helpers/mailer", () => ({
   sendEmail: jest.fn().mockResolvedValue(true),
 }));
 
+// Mock to prevent CommonJS from failing to load jose module  
+jest.mock("jose", () => ({
+    SignJWT: jest.fn().mockImplementation(() => ({
+        setProtectedHeader: jest.fn().mockReturnThis(),
+        setIssuedAt: jest.fn().mockReturnThis(),
+        setExpirationTime: jest.fn().mockReturnThis(),
+        sign: jest.fn().mockResolvedValue("mock-jwt-token"),
+    })),
+
+    jwtVerify: jest.fn().mockResolvedValue({
+        payload: {
+            id: "6b36b01a27d5c41babb00ce4",
+        },
+        protectedHeader: {
+            alg: "HS256",
+        },
+    }),
+}));
+
+import { NextRequest } from "next/server";
 import User from "@/server/mongodb/models/accountSchema";
 import bcrypt from "bcryptjs";
-import { POST as deviceHandler } from "@/app/api/users/devices/route";
-import { POST as signupHandler } from "@/app/api/users/signup/route";
-import { POST as loginHandler } from "@/app/api/users/login/route";
 import { DELETE as deleteHandler } from "@/app/api/users/deleteAccount/route";
+import { POST as deviceHandler } from "@/app/api/users/devices/route";
+import { POST as loginHandler } from "@/app/api/users/login/route";
 import { GET as logoutHandler } from "@/app/api/users/logout/route";
-import { NextRequest } from "next/server";
+import { POST as signupHandler } from "@/app/api/users/signup/route";
 
 // Helper to create NextRequest
 function makeRequest(body: any, method = "POST") {
