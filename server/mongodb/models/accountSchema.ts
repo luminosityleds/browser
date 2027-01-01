@@ -1,4 +1,5 @@
-import mongoose, { Schema, Document } from "mongoose"
+import mongoose, { Document, Schema } from "mongoose"
+
 import { DeviceInterface } from "./deviceSchema"
 
 export interface AccountInterface extends Document {
@@ -57,5 +58,5 @@ const AccountSchema : Schema = new Schema<AccountInterface>({
     verifyTokenExpiry: { type: Date },
 })
 
-const Account = mongoose.model<AccountInterface>("Account", AccountSchema);
+const Account = mongoose.models.Account || mongoose.model<AccountInterface>("Account", AccountSchema);
 export default Account;

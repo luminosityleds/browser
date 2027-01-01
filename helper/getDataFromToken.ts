@@ -1,13 +1,17 @@
 import { NextRequest } from "next/server";
-import jwt from "jsonwebtoken";
+import { jwtVerify } from "jose";
 
+/**
+ * Represents a Jwt payload.
+ * @deprecated
+ */
 interface JwtPayload {
   id: string;
   iat?: number;
   exp?: number;
 }
 
-export const getDataFromToken = (request: NextRequest): string => {
+export const getDataFromToken = async (request: NextRequest): Promise<string> => {
   try {
     // Retrieve the token from the cookies
     const token = request.cookies.get("token")?.value || "";
@@ -15,19 +19,19 @@ export const getDataFromToken = (request: NextRequest): string => {
       throw new Error("Unauthorized: Missing token");
     }
 
-    const secret = process.env.TOKEN_SECRET;
+    const secret = new TextEncoder().encode(process.env.TOKEN_SECRET!);
     if (!secret) {
       throw new Error("Server error: Missing JWT secret");
     }
 
     // ✅ Verify with a typed payload instead of `any`
-    const decoded = jwt.verify(token, secret) as JwtPayload;
+    const { payload }: any = await jwtVerify(token, secret);
 
-    if (!decoded.id) {
+    if (!payload.id) {
       throw new Error("Unauthorized: Invalid token payload");
     }
 
-    return decoded.id;
+    return payload.id;
   } catch (error: unknown) {
     if (error instanceof Error) {
       throw new Error(error.message);

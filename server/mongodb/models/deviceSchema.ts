@@ -31,5 +31,5 @@ const DeviceSchema: Schema = new Schema<DeviceInterface>({
     lastUpdated: { type: Date, required: true, default: Date.now }
 });
 
-const Device = mongoose.model<DeviceInterface>("Device", DeviceSchema);
+const Device = mongoose.models.Device || mongoose.model<DeviceInterface>("Device", DeviceSchema);
 export default Device;
